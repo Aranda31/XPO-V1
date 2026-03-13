@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="XPO">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a1a10">
+  <title>XPO — Elite Poker Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=IM+Fell+English+SC&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt:       #1a3d2b;
+      --felt-dark:  #0f2419;
+      --felt-mid:   #152e20;
+      --rail:       #2c1a08;
+      --rail-mid:   #3d2510;
+      --gold:       #c9a84c;
+      --gold-l:     #e8c96a;
+      --gold-d:     #7d6020;
+      --ivory:      #f5ead8;
+      --dim:        #5a7a60;
+      --red:        #8b2020;
+      --red-b:      #c0392b;
+      --green:      #1e6b3a;
+      --green-b:    #27ae60;
+      --blue:       #2e6b9e;
+      --blue-b:     #3498db;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%; width: 100%;
+      background: radial-gradient(ellipse at 50% 30%, #1a3d2b, #0a1a10);
+      color: var(--ivory);
+      font-family: 'IM Fell English SC', serif;
+      overflow: hidden;
+    }
+
+    /* ===== SETUP SCREEN ===== */
+    #setup {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 30%, #1a3d2b 0%, #0a1a10 100%);
+      padding: 32px 24px;
+    }
+
+    .setup-corners {
+      position: absolute; inset: 16px;
+      pointer-events: none;
+    }
+    .setup-corners::before, .setup-corners::after {
+      content: '';
+      position: absolute;
+      width: 28px; height: 28px;
+      border-color: rgba(201,168,76,0.4);
+      border-style: solid;
+    }
+    .setup-corners::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .setup-corners::after  { top: 0; right: 0; border-width: 2px 2px 0 0; }
+
+    .setup-corners-b {
+      position: absolute; inset: 16px;
+      pointer-events: none;
+    }
+    .setup-corners-b::before, .setup-corners-b::after {
+      content: '';
+      position: absolute;
+      width: 28px; height: 28px;
+      border-color: rgba(201,168,76,0.4);
+      border-style: solid;
+    }
+    .setup-corners-b::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .setup-corners-b::after  { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    .setup-suits {
+      font-size: 10px; letter-spacing: 8px; color: rgba(201,168,76,0.3);
+      margin-bottom: 24px; font-family: 'Cinzel', serif;
+    }
+
+    .xpo-logo-big {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 88px;
+      letter-spacing: 8px;
+      background: linear-gradient(180deg, var(--gold-l) 0%, var(--gold) 50%, var(--gold-d) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 2px 8px rgba(201,168,76,0.15));
+    }
+
+    .setup-subtitle {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 48px;
+      opacity: 0.8;
+    }
+
+    .setup-divider {
+      width: 160px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin-bottom: 40px;
+      opacity: 0.5;
+    }
+
+    #api-key {
+      width: 100%;
+      max-width: 320px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 4px;
+      padding: 14px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ivory);
+      outline: none;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+      transition: border-color 0.2s;
+    }
+    #api-key:focus { border-color: rgba(201,168,76,0.7); }
+    #api-key::placeholder { color: rgba(245,234,216,0.3); font-family: 'IM Fell English SC', serif; letter-spacing: 2px; }
+
+    #btn-enter {
+      width: 100%; max-width: 320px;
+      padding: 16px 24px;
+      background: radial-gradient(ellipse at 50% 30%, #2a1f06, #1a1300, #0d0c00);
+      border: 1px solid var(--gold-d);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+    #btn-enter:active { transform: scale(0.98); }
+    #btn-enter::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(201,168,76,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    #btn-enter span {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--gold-l);
+      text-transform: uppercase;
+    }
+    #btn-enter:hover { border-color: var(--gold); }
+
+    /* ===== APP SCREEN ===== */
+    #app {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .hline {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-d) 10%, var(--gold-l) 50%, var(--gold-d) 90%, transparent);
+    }
+
+    .header {
+      background: rgba(0,0,0,0.5);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hlogo {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, var(--gold-l), var(--gold), var(--gold-d));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex-shrink: 0;
+    }
+
+    /* Mode Switch */
+    .mode-switch {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .ms-wrap {
+      display: flex;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 20px;
+      padding: 2px;
+      position: relative;
+    }
+
+    .ms-slider {
+      position: absolute;
+      top: 2px; left: 2px;
+      height: calc(100% - 4px);
+      width: calc(50% - 2px);
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 16px;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .ms-slider.god { transform: translateX(100%); background: rgba(192,57,43,0.2); border-color: rgba(192,57,43,0.5); }
+
+    .ms-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 5px 10px;
+      cursor: pointer;
+      color: rgba(245,234,216,0.5);
+      border: none; background: transparent;
+      border-radius: 16px;
+      transition: color 0.2s;
+      position: relative; z-index: 1;
+      white-space: nowrap;
+    }
+    .ms-btn.active { color: var(--gold-l); }
+    .ms-btn.active.god-btn { color: #e74c3c; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #hand-counter, #sess-t {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 0.5px;
+    }
+    #hand-counter { color: rgba(201,168,76,0.6); }
+
+    #btn-newtable {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      color: var(--gold);
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    #btn-newtable:active { background: rgba(201,168,76,0.1); }
+
+    /* God Banner */
+    #god-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(139,32,32,0.3);
+      border-bottom: 1px solid rgba(192,57,43,0.4);
+      padding: 4px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #god-banner span {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: #e74c3c;
+    }
+
+    /* Membar */
+    #membar {
+      background: var(--rail);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mem-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green-b);
+      flex-shrink: 0;
+      box-shadow: 0 0 4px var(--green-b);
+    }
+
+    #mem-txt {
+      flex: 1;
+      font-family: 'IM Fell English SC', serif;
+      font-size: 10px;
+      color: rgba(245,234,216,0.6);
+      letter-spacing: 0.5px;
+    }
+
+    #btn-reset {
+      background: none;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 3px;
+      color: var(--gold-d);
+      font-size: 12px;
+      padding: 2px 6px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    #btn-reset:active { color: var(--gold); border-color: var(--gold); }
+
+    /* Tabbar */
+    .tabbar {
+      background: var(--rail);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 4px;
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: rgba(245,234,216,0.4);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .tab.on { color: var(--gold-l); border-bottom-color: var(--gold); }
+
+    /* Tab content */
+    .tcontent {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: radial-gradient(ellipse at 50% 0%, #1a3d2b, #0a1a10);
+    }
+
+    .tpane { display: none; }
+    .tpane.on { display: block; }
+
+    /* ===== CAM TAB ===== */
+    #tc-camera {
+      position: relative;
+      min-height: 100%;
+    }
+
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      overflow: hidden;
+    }
+
+    #cam {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #prev {
+      display: none;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    #cnv { display: none; }
+
+    /* Camera overlay */
+    .camov {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .cc {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: rgba(201,168,76,0.7);
+      border-style: solid;
+    }
+    .cc-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+    .cc-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+    .cc-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+    .cc-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    .live-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      animation: livePulse 2s infinite;
+    }
+    @keyframes livePulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    #nocam {
+      display: none;
+      position: absolute; inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.8);
+      gap: 8px;
+    }
+    #nocam p {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 12px;
+      color: var(--dim);
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    /* Loading overlay */
+    #loading {
+      display: none;
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.8);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+    }
+    #loading.on { display: flex; }
+    .ld-cards { display: flex; gap: 6px; }
+    .ld-card {
+      font-size: 28px;
+      animation: cardFlip 1s infinite;
+    }
+    .ld-card:nth-child(2) { animation-delay: 0.2s; }
+    .ld-card:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes cardFlip {
+      0%,100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+      50% { transform: rotateY(90deg) scale(0.8); opacity: 0.4; }
+    }
+    .ld-txt {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      animation: ldTxtPulse 1s infinite;
+    }
+    @keyframes ldTxtPulse {
+      0%,100% { opacity: 1; } 50% { opacity: 0.5; }
+    }
+
+    /* Analyze button */
+    .cam-bottom {
+      padding: 16px 16px 8px;
+    }
+
+    #btn-ana {
+      width: 100%;
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+    }
+    #btn-ana:disabled { opacity: 0.5; }
+
+    .btn-ana-inner {
+      background: radial-gradient(ellipse at 50% 30%, #2a3a1e, #1a2810, #0f1c09);
+      border: 1px solid rgba(201,168,76,0.5);
+      border-radius: 6px;
+      padding: 16px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s;
+      animation: anaPulse 3s infinite;
+    }
+    @keyframes anaPulse {
+      0%,100% { border-color: rgba(201,168,76,0.5); box-shadow: 0 0 0 rgba(201,168,76,0); }
+      50% { border-color: rgba(201,168,76,0.9); box-shadow: 0 0 16px rgba(201,168,76,0.2); }
+    }
+    #btn-ana:active .btn-ana-inner { transform: scale(0.98); }
+    #btn-ana:disabled .btn-ana-inner { animation: none; }
+
+    .btn-ana-inner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(201,168,76,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .ana-main {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 4px;
+      color: var(--gold-l);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    #basub {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 10px;
+      color: rgba(201,168,76,0.5);
+      letter-spacing: 2px;
+    }
+
+    /* Cost bar */
+    #costbar {
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      gap: 8px;
+    }
+    #cost-txt {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--dim);
+    }
+    #btn-cost-reset {
+      background: none;
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 3px;
+      color: var(--gold-d);
+      font-size: 11px;
+      padding: 2px 6px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    #btn-cost-reset:active { color: var(--gold); }
+
+    /* ===== GTO TAB ===== */
+    #tc-conseil {
+      min-height: 100%;
+    }
+
+    .gto-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      gap: 12px;
+      min-height: 200px;
+    }
+    .gto-empty-icon { font-size: 40px; opacity: 0.3; }
+    .gto-empty-txt {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 12px;
+      color: var(--dim);
+      text-align: center;
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    .rw {
+      padding: 16px;
+      animation: rwIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes rwIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rw-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid;
+    }
+    .badge-god { background: rgba(192,57,43,0.15); border-color: rgba(192,57,43,0.5); color: #e74c3c; }
+    .badge-humain { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.3); color: var(--gold); }
+    .badge-provider { background: rgba(0,0,0,0.3); border-color: rgba(201,168,76,0.1); color: var(--dim); }
+
+    /* Divider */
+    .rdiv {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-d), transparent);
+      margin: 12px 0;
+      opacity: 0.4;
+    }
+
+    /* Action */
+    .action-block {
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .action-label {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+
+    .action-text {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 32px;
+      letter-spacing: 3px;
+      line-height: 1.1;
+      animation: actionIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes actionIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .action-fold  { color: var(--red-b); }
+    .action-call  { color: var(--gold-l); }
+    .action-check { color: var(--blue-b); }
+    .action-bet, .action-raise { color: var(--green-b); }
+
+    .sizing-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      color: rgba(201,168,76,0.3);
+      text-align: center;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Confidence */
+    .conf-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .conf-label {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    .conf-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 1px;
+    }
+    .conf-haute   { background: rgba(30,107,58,0.3); border: 1px solid rgba(39,174,96,0.4); color: var(--green-b); }
+    .conf-moyenne { background: rgba(125,96,32,0.3); border: 1px solid rgba(201,168,76,0.4); color: var(--gold-l); }
+    .conf-faible  { background: rgba(139,32,32,0.3); border: 1px solid rgba(192,57,43,0.4); color: var(--red-b); }
+
+    .conf-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(245,234,216,0.5);
+    }
+
+    /* Plan */
+    .plan-block {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+
+    .plan-lbl {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gold-d);
+      margin-bottom: 6px;
+    }
+
+    .plan-txt {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      color: rgba(245,234,216,0.85);
+      line-height: 1.5;
+      letter-spacing: 0.3px;
+    }
+
+    /* ===== COUT TAB ===== */
+    #tc-histo {
+      padding: 16px;
+    }
+
+    .tab-title {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .tab-sub {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chart-title {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 60px;
+    }
+
+    .chart-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      height: 100%;
+    }
+
+    .chart-bar {
+      width: 100%;
+      background: linear-gradient(180deg, var(--gold-l), var(--gold-d));
+      border-radius: 2px 2px 0 0;
+      min-height: 2px;
+      transition: height 0.3s;
+    }
+
+    .chart-bar-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7px;
+      color: var(--dim);
+    }
+
+    /* Cost table */
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+    }
+
+    .cost-table th {
+      color: var(--gold-d);
+      text-align: left;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      font-family: 'IM Fell English SC', serif;
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+    .cost-table td {
+      padding: 6px 6px;
+      color: rgba(245,234,216,0.7);
+      border-bottom: 1px solid rgba(201,168,76,0.05);
+    }
+    .cost-table tr:last-child td { border-bottom: none; }
+    .cost-table td:last-child { color: var(--gold); }
+
+    .cost-empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--dim);
+      font-family: 'IM Fell English SC', serif;
+      font-size: 11px;
+    }
+
+    #histo-reset-btn {
+      width: 100%;
+      margin-top: 16px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gold-d);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    #histo-reset-btn:active { color: var(--red-b); border-color: var(--red-b); }
+
+    /* ===== PLAYS TAB ===== */
+    #tc-playbook {
+      padding: 16px;
+    }
+
+    .pb-section {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pb-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+    }
+
+    .pb-head {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .pb-danger .pb-head { color: #e74c3c; }
+    .pb-danger { border-color: rgba(192,57,43,0.25); }
+
+    .pb-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 7px;
+      align-items: flex-start;
+    }
+
+    .pb-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--gold-d);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .pb-danger .pb-dot { background: var(--red-b); }
+
+    .pb-txt {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 11px;
+      color: rgba(245,234,216,0.75);
+      line-height: 1.5;
+      letter-spacing: 0.3px;
+    }
+
+    .pb-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      border-radius: 3px;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    /* ===== THINKING OVERLAY ===== */
+    #thinking {
+      position: fixed; inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    #thinking.on { display: flex; }
+
+    .tkc {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tkcard {
+      font-size: 36px;
+      animation: tkCardAnim 1.2s infinite;
+      text-shadow: 0 0 8px rgba(201,168,76,0.3);
+    }
+    .tkcard:nth-child(2) { animation-delay: 0.2s; }
+    .tkcard:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes tkCardAnim {
+      0%,100% { transform: translateY(0) scale(1); opacity: 0.8; }
+      50% { transform: translateY(-8px) scale(1.05); opacity: 1; }
+    }
+
+    .tklbl {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--gold);
+    }
+
+    #tk-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      color: var(--ivory);
+      font-weight: 600;
+    }
+
+    .tkbar {
+      width: 200px;
+      height: 2px;
+      background: rgba(201,168,76,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #tk-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-d), var(--gold-l));
+      border-radius: 2px;
+      transition: width 0.1s linear;
+    }
+
+    /* God mode overrides */
+    body.god-mode {
+      --felt: #1e0a0a; --felt-dark: #160404; --felt-mid: #1a0808;
+      --rail: #300808; --rail-mid: #400a0a;
+      --god-acc: #c0392b; --god-acc-l: #e74c3c; --god-acc-d: #7a1010;
+    }
+    body.god-mode .hline {
+      background: linear-gradient(90deg, transparent, #7a1010 10%, #e74c3c 50%, #7a1010 90%, transparent);
+    }
+    body.god-mode .hlogo {
+      background: linear-gradient(180deg, #ff8070, #e74c3c, #7a1010);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    body.god-mode .tab.on { color: #e74c3c; border-bottom-color: #e74c3c; }
+    body.god-mode .btn-ana-inner {
+      background: radial-gradient(ellipse at 50% 30%, #4a1515, #2d0a0a, #1a0505);
+      border-color: #e74c3c;
+      animation: anaPulseGod 3s infinite;
+    }
+    @keyframes anaPulseGod {
+      0%,100% { border-color: rgba(192,57,43,0.6); box-shadow: 0 0 0 rgba(192,57,43,0); }
+      50% { border-color: #e74c3c; box-shadow: 0 0 16px rgba(192,57,43,0.25); }
+    }
+    body.god-mode .ana-main { color: #ff8070; }
+    body.god-mode #god-banner { display: flex; }
+    body.god-mode { background: radial-gradient(ellipse at 50% 30%, #1e0a0a, #0a0404); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.2); border-radius: 2px; }
+
+    /* Error */
+    .err-block {
+      background: rgba(139,32,32,0.2);
+      border: 1px solid rgba(192,57,43,0.3);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin: 16px;
+    }
+    .err-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--red-b);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-corners"></div>
+  <div class="setup-corners-b"></div>
+  <div class="setup-suits">♠ · ♥ · ♦ · ♣</div>
+  <div class="xpo-logo-big">XPO</div>
+  <div class="setup-subtitle">Elite Poker Assistant</div>
+  <div class="setup-divider"></div>
+  <input type="password" id="api-key" placeholder="Clé xAI..." autocomplete="off">
+  <button id="btn-enter"><span>♠ Enter the Table ♠</span></button>
+</div>
+
+<!-- THINKING OVERLAY (hors setup et app) -->
+<div id="thinking">
+  <div class="tkc">
+    <div class="tkcard">🂠</div>
+    <div class="tkcard">🂠</div>
+    <div class="tkcard">🂠</div>
+  </div>
+  <div class="tklbl">XPO RÉFLÉCHIT</div>
+  <div id="tk-timer">0s</div>
+  <div class="tkbar"><div id="tk-fill"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="hline"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="hlogo">XPO</div>
+    <div class="mode-switch">
+      <div class="ms-wrap">
+        <div class="ms-slider" id="ms-slider"></div>
+        <button class="ms-btn active" id="ms-humain">🎭 HUMAIN</button>
+        <button class="ms-btn god-btn" id="ms-god">⚡ GOD</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="hand-counter">MAIN #0</span>
+      <span id="sess-t">0:00</span>
+      <button id="btn-newtable">♠ Table</button>
+    </div>
+  </div>
+
+  <!-- God Banner -->
+  <div id="god-banner">
+    <span>⚠ GOD MODE — PERFORMANCE MAX</span>
+  </div>
+
+  <!-- Membar -->
+  <div id="membar">
+    <div class="mem-dot"></div>
+    <span id="mem-txt">XPO — 0 main</span>
+    <button id="btn-reset">↺</button>
+  </div>
+
+  <!-- Tabbar -->
+  <div class="tabbar">
+    <div class="tab on" id="tab-camera">♠ Cam</div>
+    <div class="tab" id="tab-conseil">♦ GTO</div>
+    <div class="tab" id="tab-histo">♣ Coût</div>
+    <div class="tab" id="tab-playbook">♥ Plays</div>
+  </div>
+
+  <!-- Tab content -->
+  <div class="tcontent">
+
+    <!-- CAM -->
+    <div class="tpane on" id="tc-camera">
+      <div class="cam-wrap">
+        <video id="cam" autoplay playsinline muted></video>
+        <img id="prev" alt="">
+        <canvas id="cnv"></canvas>
+        <div class="camov">
+          <div class="cc cc-tl"></div>
+          <div class="cc cc-tr"></div>
+          <div class="cc cc-bl"></div>
+          <div class="cc cc-br"></div>
+        </div>
+        <div class="live-badge">♠ LIVE ♠</div>
+        <div id="nocam">
+          <p>🎥 Accès caméra refusé<br>Autorise la caméra dans les réglages</p>
+        </div>
+        <div id="loading">
+          <div class="ld-cards">
+            <div class="ld-card">🂠</div>
+            <div class="ld-card">🂠</div>
+            <div class="ld-card">🂠</div>
+          </div>
+          <div class="ld-txt">ANALYSE EN COURS</div>
+        </div>
+      </div>
+
+      <div class="cam-bottom">
+        <button id="btn-ana">
+          <div class="btn-ana-inner">
+            <span class="ana-main">♠ ANALYSER ♠</span>
+            <span id="basub">capturer &amp; analyser</span>
+          </div>
+        </button>
+        <div id="costbar">
+          <span id="cost-txt">Session : 0 analyses · 0 tokens · 0.000 €</span>
+          <button id="btn-cost-reset">↺</button>
+        </div>
+        <div id="cam-result"></div>
+      </div>
+    </div>
+
+    <!-- GTO -->
+    <div class="tpane" id="tc-conseil">
+      <div id="gto-inner">
+        <div class="gto-empty">
+          <div class="gto-empty-icon">🃏</div>
+          <div class="gto-empty-txt">Appuie sur Analyser<br>pour recevoir ton conseil</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUT -->
+    <div class="tpane" id="tc-histo">
+      <div class="tab-title">♣ Consommation XPO</div>
+      <div class="tab-sub">Historique des analyses et coûts</div>
+
+      <div class="chart-wrap">
+        <div class="chart-title">7 DERNIERS JOURS</div>
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+
+      <div id="cost-table-wrap"></div>
+      <button id="histo-reset-btn">↺ Reset complet</button>
+    </div>
+
+    <!-- PLAYS -->
+    <div class="tpane" id="tc-playbook">
+      <div class="tab-title">♥ Playbook Hero</div>
+      <div class="tab-sub">Comment jouer · agir naturellement · sans se faire repérer</div>
+
+      <div class="pb-section">
+        <div class="pb-head">♠ AVANT LE FLOP — Tes 2 cartes</div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Tu as deux As ou deux Rois → Relance vite, <span class="pb-time">2–4s</span>. Ni trop rapide, ni trop lent.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Tu as deux mauvaises cartes (ex : 7-2, 9-4) → Couche-toi rapidement, <span class="pb-time">1–3s</span>. Pas besoin de réfléchir.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Tu es le dernier à parler (bonne position) → Tu peux ouvrir souvent, avec une mise de 2x à 2.5x la grande blind. Change de montant régulièrement.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Quelqu'un relance fort avant toi → Prends <span class="pb-time">5–8s</span> pour "réfléchir" même si ta décision est déjà prise.</span>
+        </div>
+      </div>
+
+      <div class="pb-section">
+        <div class="pb-head">♣ APRÈS LE FLOP — Les cartes communes</div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Le flop est "sec" (ex : As-7-2 de couleurs différentes) → Mise rapidement <span class="pb-time">3–5s</span>, environ la moitié du pot.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Le flop est "mouillé" (ex : 8♥9♥T♦, beaucoup de possibilités) → Ralentis <span class="pb-time">6–10s</span>, hésite, check souvent.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">À la rivière (5ème carte) avec une bonne main → Prends <span class="pb-time">8–14s</span> avant de miser. Entre 65% et 75% du pot.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">À la rivière face à une grosse mise adverse → Attends <span class="pb-time">15–30s</span> minimum avant de suivre ou de coucher. Jamais de décision immédiate.</span>
+        </div>
+      </div>
+
+      <div class="pb-section">
+        <div class="pb-head">♦ DANS TA TÊTE — Rester calme</div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Tu viens de perdre une grosse main de façon injuste → Attends <span class="pb-time">20–30s</span> avant la prochaine. Respire, reprends le contrôle.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">Tu gagnes plusieurs mains d'affilée → Ne change rien. Garde le même rythme. L'excitation se voit.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">La table est très agressive (tout le monde relance) → Observe 2 à 3 mains sans jouer avant de t'adapter.</span>
+        </div>
+      </div>
+
+      <div class="pb-section pb-danger">
+        <div class="pb-head">⚠ À NE JAMAIS FAIRE</div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">JAMAIS décider en moins de 2 secondes quand il y a une grosse mise à la rivière — ça se remarque immédiatement.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">JAMAIS miser exactement le même montant deux fois de suite — varie toujours un peu (ex : 50, puis 47, puis 53).</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">JAMAIS jouer 3 mains très rapides d'affilée — ça ressemble à un robot, pas à un joueur humain.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">TOUJOURS varier ton temps de réflexion, même quand c'est évident — un vrai joueur hésite parfois sur des spots simples.</span>
+        </div>
+        <div class="pb-item">
+          <div class="pb-dot"></div>
+          <span class="pb-txt">TOUJOURS jouer plus lentement en fin de session — la fatigue est naturelle, simule-la.</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tcontent -->
+</div><!-- /app -->
+
+<script>
+// =============================================================
+// 1. CONSTANTES GLOBALES
+// =============================================================
+
+const PROVIDER = {
+  url: 'https://api.x.ai/v1/chat/completions',
+  model: 'grok-4-1-fast-non-reasoning',
+  buildHeaders: function(key) {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key
+    };
+  },
+  buildBody: function(systemPrompt, userContent) {
+    return {
+      model: 'grok-4-1-fast-non-reasoning',
+      max_tokens: 200,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent }
+      ]
+    };
+  },
+  parseResp: function(data) {
+    return data.choices && data.choices[0] && data.choices[0].message
+      ? data.choices[0].message.content
+      : '';
+  }
+};
+
+const SP_BASE = `Tu es XPO, assistant poker Texas Hold'em No-Limit ultra-direct.
+Analyse les cartes du joueur Hero (generalement en bas de l'ecran).
+Objectif : maximiser l'EV long terme et gagner de l'argent.
+Analyse UNIQUEMENT ce qui est visible sur l'image : cartes hero, board, pot, stacks, mises, position, street, HUD si visible.
+Integre GTO/exploitative : ranges equilibrees, MDF, EV, pot odds, blockers, nut advantage, polarized ranges, semi-bluff, position value.`;
+
+const SP_GOD = `Mode : GOD — 100% optimal, zero erreur, performance maximale absolue.`;
+
+const SP_HUMAIN = `Mode : HUMAIN XPO
+- 70-85% des cas : action optimale (+EV max)
+- 15-30% : action sub-optimale plausible humain (fold marginal, call loose, sizing +-15%, check value, petit bluff rate)
+- Simule tilt leger apres pertes consecutives
+- Erreurs coherentes bon joueur. Jamais d'erreur catastrophique.`;
+
+const SP_FORMAT = `Reponds TOUJOURS exactement dans ce format (rien avant/apres) :
+ACTION : [FOLD / CALL / CHECK / BET X BB / RAISE to X BB]
+CONFIANCE : [HAUTE / MOYENNE / FAIBLE] (XX%)
+PLAN : [1 phrase maximum en francais]`;
+
+const PRO_PROFILE = {
+  minMs: 1800, maxMs: 11000,
+  fatigueMult: 1.18,
+  bigHandShort: 1200, bigHandLong: 13000,
+  crackLong: 18000, crackShort: 600
+};
+
+const COST_KEY = 'xpo_cost_v2';
+const COST_TOTAL_KEY = 'xpo_cost_total';
+const TOKENS_PER = 1000;
+const COST_PER = 0.0000007;
+
+const EK = 'xpo_exp_v1';
+const EM = 100000;
+
+// =============================================================
+// 2. ÉTAT GLOBAL
+// =============================================================
+
+let S = {
+  key:       '',
+  start:     null,
+  hands:     0,
+  analyzing: false,
+  losses:    0,
+  hist:      [],
+  profile:   null
+};
+
+let timerInterval = null;
+
+// =============================================================
+// 3. FONCTIONS
+// =============================================================
+
+// --- Navigation ---
+function sw(tab) {
+  const tabs = ['camera','conseil','histo','playbook'];
+  tabs.forEach(function(t) {
+    const tabEl = document.getElementById('tab-' + t);
+    const paneEl = document.getElementById('tc-' + t);
+    if (tabEl) tabEl.classList.toggle('on', t === tab);
+    if (paneEl) paneEl.classList.toggle('on', t === tab);
+  });
+  if (tab === 'histo') renderCostTab();
+}
+
+// --- Mode ---
+function getMode() {
+  return localStorage.getItem('xpo_mode') || 'humain';
+}
+
+function setMode(m) {
+  localStorage.setItem('xpo_mode', m);
+  applyGodModeVisual(m === 'god');
+  updateModeUI();
+}
+
+function applyGodModeVisual(isGod) {
+  document.body.classList.toggle('god-mode', isGod);
+}
+
+function updateModeUI() {
+  const m = getMode();
+  const slider = document.getElementById('ms-slider');
+  const btnH = document.getElementById('ms-humain');
+  const btnG = document.getElementById('ms-god');
+  if (!slider) return;
+  if (m === 'god') {
+    slider.classList.add('god');
+    if (btnH) { btnH.classList.remove('active'); }
+    if (btnG) { btnG.classList.add('active'); }
+  } else {
+    slider.classList.remove('god');
+    if (btnH) { btnH.classList.add('active'); }
+    if (btnG) { btnG.classList.remove('active'); }
+  }
+}
+
+function getSP() {
+  const m = getMode();
+  const modeSP = m === 'god' ? SP_GOD : SP_HUMAIN;
+  return SP_BASE + '\n' + modeSP + '\n' + SP_FORMAT;
+}
+
+// --- Timer ---
+function startTimer() {
+  S.start = Date.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(function() {
+    const el = document.getElementById('sess-t');
+    if (!el) return;
+    const ms = Date.now() - S.start;
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  }, 1000);
+}
+
+// --- Camera ---
+async function initCam() {
+  const v = document.getElementById('cam');
+  const nocam = document.getElementById('nocam');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720} }
+    });
+    v.srcObject = stream;
+  } catch(e) {
+    if (nocam) nocam.style.display = 'flex';
+  }
+}
+
+function capture() {
+  const v = document.getElementById('cam');
+  const c = document.getElementById('cnv');
+  if (!v || !c) return null;
+  c.width = v.videoWidth || 640;
+  c.height = v.videoHeight || 360;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(v, 0, 0, c.width, c.height);
+  const b64 = c.toDataURL('image/jpeg', 0.72).split(',')[1];
+  // Show preview
+  const prev = document.getElementById('prev');
+  if (prev) {
+    prev.src = 'data:image/jpeg;base64,' + b64;
+    prev.style.display = 'block';
+    v.style.display = 'none';
+  }
+  return b64;
+}
+
+// --- Mémoire expérience ---
+function loadExp() {
+  try { return JSON.parse(localStorage.getItem(EK) || '[]'); } catch(e) { return []; }
+}
+
+function saveExp(arr) {
+  try { localStorage.setItem(EK, JSON.stringify(arr)); } catch(e) {}
+}
+
+function addExp(entry) {
+  const e = loadExp();
+  e.push(entry);
+  if (e.length > EM) e.splice(0, e.length - EM);
+  saveExp(e);
+  umem();
+}
+
+function resetExp() {
+  if (!confirm("Effacer toute l'expérience XPO ?")) return;
+  localStorage.removeItem(EK);
+  umem();
+}
+
+function umem() {
+  const n = loadExp().length;
+  const el = document.getElementById('mem-txt');
+  const mood = S.profile && S.profile.mood ? S.profile.mood.label : '';
+  if (el) el.textContent = 'XPO — ' + n.toLocaleString('fr-FR') + ' main' + (n > 1 ? 's' : '') + (mood ? ' · ' + mood : '');
+}
+
+function saveH(txt) {
+  addExp({ ts: Date.now(), mode: getMode(), txt: txt.substring(0, 200) });
+}
+
+// --- Coût ---
+function loadCostHisto() {
+  try { return JSON.parse(localStorage.getItem(COST_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function loadCostTotal() {
+  try { return JSON.parse(localStorage.getItem(COST_TOTAL_KEY) || '{"a":0,"t":0}'); } catch(e) { return {a:0,t:0}; }
+}
+
+function incrementCost() {
+  const tot = loadCostTotal();
+  tot.a = (tot.a || 0) + 1;
+  tot.t = (tot.t || 0) + TOKENS_PER;
+  localStorage.setItem(COST_TOTAL_KEY, JSON.stringify(tot));
+
+  const hist = loadCostHisto();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR');
+  const timeStr = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  hist.push({
+    date: dateStr,
+    time: timeStr,
+    tokens: TOKENS_PER,
+    cost: TOKENS_PER * COST_PER,
+    ts: Date.now()
+  });
+  // Keep max 200 entries
+  if (hist.length > 200) hist.splice(0, hist.length - 200);
+  localStorage.setItem(COST_KEY, JSON.stringify(hist));
+  updateCostUI();
+}
+
+function updateCostUI() {
+  const tot = loadCostTotal();
+  const el = document.getElementById('cost-txt');
+  if (!el) return;
+  const euros = ((tot.t || 0) * COST_PER).toFixed(4);
+  el.textContent = 'Session: ' + (tot.a || 0) + ' analyses · ' + (tot.t || 0) + ' tokens · ' + euros + ' €';
+}
+
+function resetCost() {
+  if (!confirm('Réinitialiser les données de coût ?')) return;
+  localStorage.removeItem(COST_KEY);
+  localStorage.removeItem(COST_TOTAL_KEY);
+  updateCostUI();
+  renderCostTab();
+}
+
+function renderCostTab() {
+  // Chart
+  const barsEl = document.getElementById('chart-bars');
+  if (barsEl) {
+    const hist = loadCostHisto();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toLocaleDateString('fr-FR');
+      const dayHist = hist.filter(function(h) { return h.date === dateStr; });
+      const total = dayHist.reduce(function(s, h) { return s + (h.tokens || 0); }, 0);
+      days.push({ label: d.toLocaleDateString('fr-FR', {weekday:'short'}).charAt(0).toUpperCase(), tokens: total });
+    }
+    const maxTokens = Math.max(1, Math.max.apply(null, days.map(function(d){ return d.tokens; })));
+    barsEl.innerHTML = days.map(function(d) {
+      const pct = Math.round(d.tokens / maxTokens * 100);
+      return '<div class="chart-bar-wrap">' +
+        '<div style="flex:1;display:flex;align-items:flex-end;width:100%;">' +
+        '<div class="chart-bar" style="height:' + pct + '%;width:100%"></div></div>' +
+        '<div class="chart-bar-lbl">' + d.label + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  // Table
+  const wrap = document.getElementById('cost-table-wrap');
+  if (!wrap) return;
+  const hist = loadCostHisto();
+  if (!hist.length) {
+    wrap.innerHTML = '<div class="cost-empty">Aucune analyse effectuée</div>';
+    return;
+  }
+  const recent = hist.slice(-20).reverse();
+  wrap.innerHTML = '<table class="cost-table">' +
+    '<thead><tr><th>Date</th><th>Heure</th><th>Tokens</th><th>Coût €</th></tr></thead>' +
+    '<tbody>' +
+    recent.map(function(h) {
+      return '<tr>' +
+        '<td>' + h.date + '</td>' +
+        '<td>' + h.time + '</td>' +
+        '<td>' + (h.tokens || 0) + '</td>' +
+        '<td>' + ((h.cost || 0).toFixed(4)) + '</td>' +
+        '</tr>';
+    }).join('') +
+    '</tbody></table>';
+}
+
+// --- Profil / Mood ---
+function getSessionMood() {
+  const r = Math.random();
+  if (r < 0.25) return { mult: 0.88, label: 'focus max',     crackProb: 0.01 };
+  if (r < 0.60) return { mult: 1.00, label: 'concentré',     crackProb: 0.03 };
+  if (r < 0.78) return { mult: 1.14, label: 'un peu off',    crackProb: 0.06 };
+  if (r < 0.91) return { mult: 1.28, label: 'fatigué',       crackProb: 0.12 };
+  return           { mult: 1.42, label: 'sous pression',     crackProb: 0.20 };
+}
+
+function getOrCreateProfile() {
+  return { ...PRO_PROFILE, mood: getSessionMood() };
+}
+
+// --- Human Delay ---
+function humanDelay(handCtx) {
+  handCtx = handCtx || {};
+  return new Promise(function(resolve) {
+    if (getMode() === 'god') {
+      resolve();
+      return;
+    }
+
+    const prof = S.profile || PRO_PROFILE;
+    const mood = prof.mood || { mult: 1.0, crackProb: 0.03 };
+
+    let minMs = Math.round(PRO_PROFILE.minMs * mood.mult);
+    let maxMs = Math.round(PRO_PROFILE.maxMs * mood.mult);
+
+    // Fatigue session
+    const hours = S.start ? (Date.now() - S.start) / 3600000 : 0;
+    if (hours >= 3)        { minMs = Math.round(minMs * 1.30); maxMs = Math.round(maxMs * 1.30); }
+    else if (hours >= 1.5) { minMs = Math.round(minMs * PRO_PROFILE.fatigueMult); maxMs = Math.round(maxMs * PRO_PROFILE.fatigueMult); }
+    else if (hours < 0.08) { minMs = Math.round(minMs * 0.88); maxMs = Math.round(maxMs * 0.88); }
+
+    let delay;
+    const isCrack = Math.random() < mood.crackProb;
+
+    if (isCrack) {
+      delay = Math.random() < 0.55
+        ? PRO_PROFILE.crackLong  + Math.floor(Math.random() * 6000)
+        : PRO_PROFILE.crackShort + Math.floor(Math.random() * 800);
+    } else if (handCtx.isPreflopSimple) {
+      delay = 800  + Math.floor(Math.random() * 2200);
+    } else if (handCtx.isRiver && handCtx.isBluff) {
+      delay = 12000 + Math.floor(Math.random() * 16000);
+    } else if (handCtx.isLowConf && handCtx.isFold) {
+      delay = 8000  + Math.floor(Math.random() * 10000);
+    } else if (handCtx.isRaise && handCtx.isAllin) {
+      delay = 15000 + Math.floor(Math.random() * 20000);
+    } else if (handCtx.isAllin) {
+      delay = 10000 + Math.floor(Math.random() * 14000);
+    } else if (handCtx.isRiver) {
+      delay = 6000  + Math.floor(Math.random() * 12000);
+    } else if (handCtx.isTilt) {
+      delay = Math.random() < 0.5
+        ? 500  + Math.floor(Math.random() * 2500)
+        : 8000 + Math.floor(Math.random() * 12000);
+    } else if (handCtx.isRaise) {
+      delay = Math.round((minMs + Math.floor(Math.random() * (maxMs - minMs))) * 1.15);
+    } else {
+      const r = Math.random();
+      delay = r < 0.15 ? PRO_PROFILE.minMs * 0.6 + Math.floor(Math.random() * 1200)
+            : r < 0.85 ? minMs + Math.floor(Math.random() * (maxMs - minMs))
+            :             maxMs + Math.floor(Math.random() * 5000);
+    }
+
+    const noise = 1 + (Math.random() * 0.12 - 0.06);
+    delay = Math.max(600, Math.min(Math.round(delay * noise), 32000));
+
+    const ov  = document.getElementById('thinking');
+    const te  = document.getElementById('tk-timer');
+    const fe  = document.getElementById('tk-fill');
+    const lbl = document.querySelector('.tklbl');
+    if (lbl) lbl.textContent = (handCtx.isAllin || handCtx.isRiver) ? 'XPO ANALYSE...' : 'XPO RÉFLÉCHIT';
+    if (ov) ov.classList.add('on');
+
+    let elapsed = 0;
+    const tick = setInterval(function() {
+      elapsed += 100;
+      const pct = Math.min(elapsed / delay * 100, 100);
+      if (te) te.textContent = Math.round(elapsed / 1000) + 's';
+      if (fe) { fe.style.width = pct + '%'; fe.style.transitionDuration = '100ms'; }
+      if (elapsed >= delay) {
+        clearInterval(tick);
+        if (ov) ov.classList.remove('on');
+        resolve();
+      }
+    }, 100);
+  });
+}
+
+// --- Humanize Amount ---
+function humanizeAmount(actionText) {
+  if (getMode() === 'god') return actionText;
+  const roll = Math.random();
+  let pct = 0;
+  if      (roll < 0.60) pct = 0;
+  else if (roll < 0.90) pct = (Math.random() * 5 + 5)  * (Math.random() < 0.5 ? 1 : -1);
+  else                  pct = (Math.random() * 10 + 10) * (Math.random() < 0.5 ? 1 : -1);
+  if (pct === 0) return actionText;
+  return actionText.replace(/(\d+(?:\.\d+)?)/g, function(match) {
+    const n = parseFloat(match);
+    if (n < 1) return match;
+    let v = n * (1 + pct / 100);
+    v = n >= 20 ? Math.round(v) : Math.round(v * 2) / 2;
+    v = Math.max(1, v);
+    return v % 1 === 0 ? String(v) : v.toFixed(1);
+  });
+}
+
+// --- Parse result ---
+function parseResult(txt) {
+  const lines = txt.split('\n');
+  let action = '', conf = '', confPct = '', plan = '';
+  for (const line of lines) {
+    const l = line.trim();
+    if (l.startsWith('ACTION')) {
+      action = l.replace(/^ACTION\s*:\s*/i, '').trim();
+    } else if (l.startsWith('CONFIANCE')) {
+      const raw = l.replace(/^CONFIANCE\s*:\s*/i, '').trim();
+      const pctMatch = raw.match(/\((\d+)%\)/);
+      if (pctMatch) confPct = pctMatch[1] + '%';
+      conf = raw.replace(/\(.*\)/, '').trim().toUpperCase();
+    } else if (l.startsWith('PLAN')) {
+      plan = l.replace(/^PLAN\s*:\s*/i, '').trim();
+    }
+  }
+  return { action, conf, confPct, plan };
+}
+
+function getActionClass(action) {
+  const a = action.toUpperCase();
+  if (a.startsWith('FOLD'))  return 'action-fold';
+  if (a.startsWith('CALL'))  return 'action-call';
+  if (a.startsWith('CHECK')) return 'action-check';
+  if (a.startsWith('BET'))   return 'action-bet';
+  if (a.startsWith('RAISE')) return 'action-raise';
+  return 'action-call';
+}
+
+function getConfClass(conf) {
+  const c = conf.toUpperCase();
+  if (c.includes('HAUTE'))  return 'conf-haute';
+  if (c.includes('FAIBLE')) return 'conf-faible';
+  return 'conf-moyenne';
+}
+
+// --- Show result ---
+function showResult(txt) {
+  const rawAction = parseResult(txt).action;
+  const action = humanizeAmount(rawAction);
+  const parsed = parseResult(txt);
+  const originalAction = humanizeAmount !== null && rawAction !== action ? rawAction : null;
+
+  const m = getMode();
+  const modeBadge = m === 'god'
+    ? '<span class="badge badge-god">⚡ GOD</span>'
+    : '<span class="badge badge-humain">🎭 Humain</span>';
+
+  const providerBadge = '<span class="badge badge-provider">xAI Grok</span>';
+
+  const actionClass = getActionClass(action);
+  const confClass = getConfClass(parsed.conf);
+
+  let sizingNote = '';
+  if (originalAction && originalAction !== action) {
+    sizingNote = '<div class="sizing-note">optimal: ' + originalAction + '</div>';
+  }
+
+  const html = '<div class="rw">' +
+    '<div class="rw-badges">' + modeBadge + providerBadge + '</div>' +
+    '<div class="rdiv"></div>' +
+    '<div class="action-block">' +
+    '<div class="action-label">RECOMMANDATION</div>' +
+    '<div class="action-text ' + actionClass + '">' + action + '</div>' +
+    sizingNote +
+    '</div>' +
+    '<div class="conf-block">' +
+    '<span class="conf-label">CONFIANCE</span>' +
+    '<span class="conf-badge ' + confClass + '">' + parsed.conf + '</span>' +
+    '<span class="conf-pct">' + parsed.confPct + '</span>' +
+    '</div>' +
+    '<div class="rdiv"></div>' +
+    '<div class="plan-block">' +
+    '<div class="plan-lbl">🧠 Plan</div>' +
+    '<div class="plan-txt">' + (parsed.plan || txt) + '</div>' +
+    '</div>' +
+    '</div>';
+
+  const inner = document.getElementById('gto-inner');
+  if (inner) inner.innerHTML = html;
+  const camRes = document.getElementById('cam-result');
+  if (camRes) camRes.innerHTML = html;
+}
+
+function showErr(msg) {
+  const errHtml = '<div class="err-block"><div class="err-txt">❌ ' + msg + '</div></div>';
+  const inner = document.getElementById('gto-inner');
+  if (inner) inner.innerHTML = errHtml;
+  const camRes = document.getElementById('cam-result');
+  if (camRes) camRes.innerHTML = errHtml;
+}
+
+// --- Analyze ---
+async function analyze() {
+  if (S.analyzing) return;
+  S.analyzing = true;
+  const btn = document.getElementById('btn-ana');
+  if (btn) btn.disabled = true;
+
+  const ld = document.getElementById('loading');
+  if (ld) ld.classList.add('on');
+
+  try {
+    const imageB64 = capture();
+    if (!imageB64) throw new Error('Impossible de capturer la caméra');
+
+    const sp = getSP();
+    const userContent = [
+      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + imageB64 } },
+      { type: 'text', text: 'Analyse cette table de poker et donne ta recommandation.' }
+    ];
+
+    const response = await fetch(PROVIDER.url, {
+      method: 'POST',
+      headers: PROVIDER.buildHeaders(S.key),
+      body: JSON.stringify(PROVIDER.buildBody(sp, userContent))
+    });
+
+    if (!response.ok) {
+      let errMsg = 'HTTP ' + response.status;
+      try {
+        const err = await response.json();
+        errMsg = (err.error && err.error.message) ? err.error.message : errMsg;
+      } catch(e2) {}
+      throw new Error(errMsg);
+    }
+
+    const data = await response.json();
+    const txt = PROVIDER.parseResp(data);
+
+    if (ld) ld.classList.remove('on');
+
+    // Detect hand context
+    const ctx = txt.toLowerCase();
+    const actionMatch = ctx.match(/action\s*:\s*(\w+)/);
+    const actionStr = actionMatch ? actionMatch[1] : '';
+    const actionFullMatch = ctx.match(/action\s*:\s*([^\n]+)/);
+    const actionFull = actionFullMatch ? actionFullMatch[1] : '';
+    const confMatch = ctx.match(/confiance\s*:\s*(\w+)/);
+    const confStr = confMatch ? confMatch[1] : '';
+
+    const handCtx = {
+      isRiver:   /river/.test(ctx),
+      isAllin:   /all[\s-]?in|tapis|shove|push/.test(ctx),
+      isBluff:   /bluff/.test(ctx),
+      isFold:    actionStr === 'fold',
+      isRaise:   /raise|3-bet|4-bet/.test(actionFull),
+      isLowConf: confStr === 'faible',
+      isTilt:    S.losses >= 2,
+      get isPreflopSimple() { return !this.isRiver && !this.isAllin && !this.isBluff && !this.isRaise && this.isFold; }
+    };
+
+    await humanDelay(handCtx);
+
+    S.hands++;
+    incrementCost();
+    const hc = document.getElementById('hand-counter');
+    if (hc) hc.textContent = 'MAIN #' + S.hands;
+    showResult(txt);
+    saveH(txt);
+
+    setTimeout(function() {
+      const prev = document.getElementById('prev');
+      const cam = document.getElementById('cam');
+      if (prev) prev.style.display = 'none';
+      if (cam) cam.style.display = 'block';
+    }, 3000);
+
+  } catch(e) {
+    if (ld) ld.classList.remove('on');
+    const thinking = document.getElementById('thinking');
+    if (thinking) thinking.classList.remove('on');
+    showErr(e.message);
+  } finally {
+    S.analyzing = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// --- New table ---
+function newTable() {
+  if (!confirm('Nouvelle table ? La session actuelle continue.')) return;
+  S.losses = 0;
+  S.profile = getOrCreateProfile();
+  umem();
+}
+
+// =============================================================
+// 4. INITIALISATION — listeners à la fin
+// =============================================================
+
+// Setup: Enter button
+document.getElementById('btn-enter').addEventListener('click', function() {
+  const key = document.getElementById('api-key').value.trim();
+  if (!key) { alert('Entre ta clé xAI'); return; }
+  S.key = key;
+  sessionStorage.setItem('xpo_key', key);
+  document.getElementById('setup').style.display = 'none';
+  const appEl = document.getElementById('app');
+  appEl.style.display = 'flex';
+  S.profile = getOrCreateProfile();
+  initCam();
+  startTimer();
+  umem();
+  updateModeUI();
+  updateCostUI();
+  applyGodModeVisual(getMode() === 'god');
+});
+
+// Enter key on API input
+document.getElementById('api-key').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('btn-enter').click();
+});
+
+// Mode switch
+document.getElementById('ms-humain').addEventListener('click', function() { setMode('humain'); });
+document.getElementById('ms-god').addEventListener('click', function() { setMode('god'); });
+
+// New table
+document.getElementById('btn-newtable').addEventListener('click', newTable);
+
+// Reset memory
+document.getElementById('btn-reset').addEventListener('click', resetExp);
+
+// Tabs
+document.getElementById('tab-camera').addEventListener('click', function() { sw('camera'); });
+document.getElementById('tab-conseil').addEventListener('click', function() { sw('conseil'); });
+document.getElementById('tab-histo').addEventListener('click', function() { sw('histo'); });
+document.getElementById('tab-playbook').addEventListener('click', function() { sw('playbook'); });
+
+// Analyze
+document.getElementById('btn-ana').addEventListener('click', analyze);
+
+// Cost reset
+document.getElementById('btn-cost-reset').addEventListener('click', resetCost);
+
+// Histo reset
+document.getElementById('histo-reset-btn').addEventListener('click', resetCost);
+
+// Init: check saved key
+(function() {
+  const savedKey = sessionStorage.getItem('xpo_key');
+  if (savedKey) {
+    S.key = savedKey;
+    document.getElementById('setup').style.display = 'none';
+    const appEl = document.getElementById('app');
+    appEl.style.display = 'flex';
+    S.profile = getOrCreateProfile();
+    initCam();
+    startTimer();
+    umem();
+    updateModeUI();
+    updateCostUI();
+    applyGodModeVisual(getMode() === 'god');
+  }
+})();
+</script>
+</body>
+</html>
